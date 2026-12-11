@@ -1,0 +1,80 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "responses（响应）",
+    "description": "车队控制对移动机器人请求的响应。",
+    "subtopic": "/responses",
+    "type": "object",
+    "required": [
+        "headerId",
+        "timestamp",
+        "version",
+        "manufacturer",
+        "serialNumber",
+        "responses"
+    ],
+    "properties": {
+        "headerId": {
+            "type": "integer",
+            "description": "消息的协议头 ID。headerId 按主题定义，每发送一条消息（但不一定被接收）递增 1。",
+            "minimum": 0
+        },
+        "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO8601 格式的时间戳（YYYY-MM-DDTHH:mm:ss.fffZ）。",
+            "examples": [
+                "2017-04-15T11:40:03.123Z"
+            ]
+        },
+        "version": {
+            "type": "string",
+            "description": "协议版本 [Major].[Minor].[Patch]",
+            "examples": [
+                "3.0.1"
+            ]
+        },
+        "manufacturer": {
+            "type": "string",
+            "description": "移动机器人的制造商。"
+        },
+        "serialNumber": {
+            "type": "string",
+            "description": "移动机器人的序列号。"
+        },
+        "responses": {
+            "type": "array",
+            "description": "响应对象数组。",
+            "items": {
+                "type": "object",
+                "required": [
+                    "requestId",
+                    "grantType"
+                ],
+                "properties": {
+                    "requestId": {
+                        "type": "string",
+                        "description": "在所有活动请求中每台移动机器人范围内唯一的标识符。"
+                    },
+                    "grantType": {
+                        "type": "string",
+                        "enum": [
+                            "GRANTED",
+                            "QUEUED",
+                            "REVOKED",
+                            "REJECTED"
+                        ],
+                        "description": "枚举 {'GRANTED','QUEUED','REVOKED','REJECTED'}。'GRANTED'：车队控制授予请求。'REVOKED'：车队控制撤销先前授予的请求。'REJECTED'：车队控制拒绝请求。'QUEUED'：向车队控制确认移动机器人的请求，但尚未给予许可。请求已加入某种队列。"
+                    },
+                    "leaseExpiry": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "ISO8601 格式的时间戳（YYYY-MM-DDTHH:mm:ss.fffZ）。释放到期时间戳只应在授予请求的响应中发送。",
+                        "examples": [
+                            "2017-04-15T11:40:03.123Z"
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

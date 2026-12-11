@@ -1,0 +1,409 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "zoneSet（区域集）",
+    "description": "详细描述特定地图的区域集。",
+    "subtopic": "/zoneSet",
+    "type": "object",
+    "required": [
+        "headerId",
+        "timestamp",
+        "version",
+        "manufacturer",
+        "serialNumber",
+        "zoneSet"
+    ],
+    "properties": {
+        "headerId": {
+            "type": "integer",
+            "description": "消息的协议头 ID。headerId 按主题定义，每发送一条消息（但不一定被接收）递增 1。",
+            "minimum": 0
+        },
+        "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO8601 格式的时间戳（YYYY-MM-DDTHH:mm:ss.fffZ）。",
+            "examples": [
+                "2017-04-15T11:40:03.123Z"
+            ]
+        },
+        "version": {
+            "type": "string",
+            "description": "协议版本 [Major].[Minor].[Patch]",
+            "examples": [
+                "1.3.2"
+            ]
+        },
+        "manufacturer": {
+            "type": "string",
+            "description": "移动机器人的制造商。"
+        },
+        "serialNumber": {
+            "type": "string",
+            "description": "移动机器人的序列号。"
+        },
+        "zoneSet": {
+            "$ref": "#/$defs/zoneSet"
+        }
+    },
+    "$defs": {
+        "zoneSet": {
+            "type": "object",
+            "required": [
+                "mapId",
+                "zoneSetId",
+                "zones"
+            ],
+            "properties": {
+                "mapId": {
+                    "type": "string",
+                    "description": "区域集所针对地图的全局唯一标识符。"
+                },
+                "zoneSetId": {
+                    "type": "string",
+                    "description": "区域集的全局唯一标识符。"
+                },
+                "zoneSetDescriptor": {
+                    "type": "string",
+                    "description": "用户定义的人类可读名称或描述符。"
+                },
+                "zones": {
+                    "type": "array",
+                    "description": "区域对象数组。",
+                    "items": {
+                        "$ref": "#/$defs/zone"
+                    }
+                }
+            }
+        },
+        "zone": {
+            "type": "object",
+            "required": [
+                "zoneId",
+                "zoneType",
+                "vertices"
+            ],
+            "properties": {
+                "zoneId": {
+                    "type": "string",
+                    "description": "在本地（区域集范围内）唯一的标识符。"
+                },
+                "zoneType": {
+                    "type": "string",
+                    "description": "区域类别。",
+                    "enum": [
+                        "BLOCKED",
+                        "LINE_GUIDED",
+                        "RELEASE",
+                        "COORDINATED_REPLANNING",
+                        "SPEED_LIMIT",
+                        "ACTION",
+                        "PRIORITY",
+                        "PENALTY",
+                        "DIRECTED",
+                        "BIDIRECTED"
+                    ]
+                },
+                "zoneDescriptor": {
+                    "type": "string",
+                    "description": "用户定义的人类可读名称或描述符。"
+                },
+                "vertices": {
+                    "type": "array",
+                    "description": "定义区域几何形状的顶点（x-y 坐标）数组。",
+                    "minItems": 3,
+                    "items": {
+                        "$ref": "#/$defs/vertex"
+                    }
+                }
+            },
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "zoneType": {
+                                "const": "RELEASE"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "releaseLossBehavior": {
+                                "type": "string",
+                                "enum": [
+                                    "STOP",
+                                    "CONTINUE",
+                                    "EVACUATE"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "zoneType": {
+                                "const": "SPEED_LIMIT"
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": [
+                            "maximumSpeed"
+                        ],
+                        "properties": {
+                            "maximumSpeed": {
+                                "type": "number",
+                                "description": "SPEED_LIMIT 区域中必需。"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "zoneType": {
+                                "const": "ACTION"
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": [
+                            "entryActions",
+                            "duringActions",
+                            "exitActions"
+                        ],
+                        "properties": {
+                            "entryActions": {
+                                "type": "array",
+                                "description": "进入区域时要执行的动作数组。",
+                                "items": {
+                                    "$ref": "#/$defs/zoneAction"
+                                }
+                            },
+                            "duringActions": {
+                                "type": "array",
+                                "description": "穿过区域期间要执行的动作。如果不需要动作，则为空数组。",
+                                "items": {
+                                    "$ref": "#/$defs/zoneAction"
+                                }
+                            },
+                            "exitActions": {
+                                "type": "array",
+                                "description": "离开区域时要触发的动作。如果不需要动作，则为空数组。",
+                                "items": {
+                                    "$ref": "#/$defs/zoneAction"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "zoneType": {
+                                "const": "PRIORITY"
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": [
+                            "priorityFactor"
+                        ],
+                        "properties": {
+                            "priorityFactor": {
+                                "type": "number",
+                                "description": "相对系数，用于确定该区域相对于无区域区域的优先程度。0.0 表示无优先，等同于没有区域；1.0 表示最大优先。",
+                                "minimum": 0.0,
+                                "maximum": 1.0
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "zoneType": {
+                                "const": "PENALTY"
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": [
+                            "penaltyFactor"
+                        ],
+                        "properties": {
+                            "penaltyFactor": {
+                                "type": "number",
+                                "description": "相对系数，用于确定该区域相对于无区域区域的惩罚程度。0.0 表示无惩罚，等同于没有区域；1.0 表示最大惩罚，使移动机器人只有在没有其他路径可能时才选择该路径。",
+                                "minimum": 0.0,
+                                "maximum": 1.0
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "zoneType": {
+                                "const": "DIRECTED"
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": [
+                            "direction",
+                            "directedLimitation"
+                        ],
+                        "properties": {
+                            "direction": {
+                                "type": "number",
+                                "description": "区域内的首选行驶方向，单位为弧度。行驶方向是项目专用坐标系中的速度向量。",
+                                "unit": "rad"
+                            },
+                            "directedLimitation": {
+                                "type": "string",
+                                "description": "SOFT：移动机器人可以偏离定义的行驶方向，但宜避免；RESTRICTED：移动机器人可以偏离定义的行驶方向（例如为避开障碍物），但不得逆向穿越定义的方向；STRICT：移动机器人应在其技术能力允许的范围内尽可能精确地保持定义的行驶方向。",
+                                "enum": [
+                                    "SOFT",
+                                    "RESTRICTED",
+                                    "STRICT"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "zoneType": {
+                                "const": "BIDIRECTED"
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": [
+                            "direction",
+                            "bidirectedLimitation"
+                        ],
+                        "properties": {
+                            "direction": {
+                                "type": "number",
+                                "description": "方向及其相反方向（+ Pi）定义区域内允许的行驶方向，单位为弧度。行驶方向是项目专用坐标系中的速度向量。"
+                            },
+                            "bidirectedLimitation": {
+                                "type": "string",
+                                "description": "SOFT：移动机器人可以偏离定义的行驶方向，但宜避免；RESTRICTED：除避障外，移动机器人不得沿行驶方向以外的任何方向穿过。",
+                                "enum": [
+                                    "SOFT",
+                                    "RESTRICTED"
+                                ]
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "vertex": {
+            "type": "object",
+            "required": [
+                "x",
+                "y"
+            ],
+            "properties": {
+                "x": {
+                    "type": "number",
+                    "description": "在项目专用坐标系中描述的 X 坐标。",
+                    "unit": "m"
+                },
+                "y": {
+                    "type": "number",
+                    "description": "在项目专用坐标系中描述的 Y 坐标。",
+                    "unit": "m"
+                }
+            }
+        },
+        "zoneAction": {
+            "type": "object",
+            "description": "描述移动机器人可以执行的动作。",
+            "required": [
+                "actionType",
+                "blockingType"
+            ],
+            "properties": {
+                "actionType": {
+                    "type": "string",
+                    "description": "如“动作与参数”第一列所述的动作名称。用于标识动作的功能。"
+                },
+                "actionDescriptor": {
+                    "type": "string",
+                    "description": "用户定义的人类可读名称或描述符。不得用于逻辑目的。"
+                },
+                "blockingType": {
+                    "type": "string",
+                    "description": "规定动作是否允许在移动期间执行和/或与其他动作并行执行。NONE：动作可以与其他动作（包括移动）并行发生。SINGLE：允许行驶但不允许其他动作。SOFT：动作可以与其他动作同时发生，但不在移动时进行。HARD：此动作运行期间不能执行其他动作。",
+                    "enum": [
+                        "NONE",
+                        "SOFT",
+                        "SINGLE",
+                        "HARD"
+                    ]
+                },
+                "actionParameters": {
+                    "type": "array",
+                    "description": "指定动作的 actionParameter 对象数组，例如 deviceId、loadId、external Triggers。",
+                    "items": {
+                        "$ref": "#/$defs/actionParameter"
+                    }
+                },
+                "retriable": {
+                    "type": "boolean",
+                    "description": "True：动作失败后可以进入 RETRIABLE 状态。False：动作失败后直接进入 FAILED 状态。默认值：false。"
+                }
+            }
+        },
+        "actionParameter": {
+            "type": "object",
+            "required": [
+                "key",
+                "value"
+            ],
+            "properties": {
+                "key": {
+                    "type": "string",
+                    "description": "动作参数的键。",
+                    "examples": [
+                        "duration",
+                        "direction",
+                        "signal"
+                    ]
+                },
+                "value": {
+                    "type": [
+                        "array",
+                        "boolean",
+                        "number",
+                        "integer",
+                        "string",
+                        "object"
+                    ],
+                    "description": "动作参数的值",
+                    "examples": [
+                        103.2,
+                        "left",
+                        true,
+                        [
+                            "arrays",
+                            "are",
+                            "also",
+                            "valid"
+                        ],
+                        {
+                            "objects": "as",
+                            "well": true
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

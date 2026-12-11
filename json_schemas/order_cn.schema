@@ -1,0 +1,456 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "订单消息",
+    "description": "用于将车队控制的订单通信给移动机器人的消息模式。",
+    "subtopic": "/order",
+    "type": "object",
+    "required": [
+        "headerId",
+        "timestamp",
+        "version",
+        "manufacturer",
+        "serialNumber",
+        "orderId",
+        "orderUpdateId",
+        "nodes",
+        "edges"
+    ],
+    "properties": {
+        "headerId": {
+            "type": "integer",
+            "description": "消息的协议头 ID。headerId 按主题定义，每发送一条消息（但不一定被接收）递增 1。",
+            "minimum": 0
+        },
+        "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO8601 格式的时间戳（YYYY-MM-DDTHH:mm:ss.fffZ）。",
+            "examples": [
+                "2017-04-15T11:40:03.123Z"
+            ]
+        },
+        "version": {
+            "type": "string",
+            "description": "协议版本 [Major].[Minor].[Patch]",
+            "examples": [
+                "1.3.2"
+            ]
+        },
+        "manufacturer": {
+            "type": "string",
+            "description": "移动机器人的制造商"
+        },
+        "serialNumber": {
+            "type": "string",
+            "description": "移动机器人的序列号。"
+        },
+        "orderId": {
+            "description": "订单标识。用于标识属于同一订单的多条订单消息。",
+            "type": "string"
+        },
+        "orderUpdateId": {
+            "description": "订单更新标识。对每个 orderId 唯一，新订单从 0 开始。如果订单更新被拒绝，应在拒绝消息中传入此字段。",
+            "type": "integer",
+            "minimum": 0
+        },
+        "orderDescription": {
+            "description": "附加的人类可读信息，仅用于可视化目的；不得用于任何逻辑流程。",
+            "type": "string"
+        },
+        "nodes": {
+            "description": "为完成订单而要遍历的节点对象数组。有效订单只需一个节点，此时边列表留空。",
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/node"
+            }
+        },
+        "edges": {
+            "type": "array",
+            "description": "两个节点之间的有向连接。为完成订单而要遍历的边对象数组。有效订单只需一个节点，此时边列表留空。",
+            "items": {
+                "$ref": "#/$defs/edge"
+            }
+        }
+    },
+    "$defs": {
+        "node": {
+            "type": "object",
+            "title": "node（节点）",
+            "required": [
+                "nodeId",
+                "sequenceId",
+                "released",
+                "actions"
+            ],
+            "properties": {
+                "nodeId": {
+                    "type": "string",
+                    "description": "节点的标识符。在同一订单的节点中可能不唯一。",
+                    "examples": [
+                        "pumpenhaus_1",
+                        "MONTAGE"
+                    ]
+                },
+                "sequenceId": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "用于跟踪订单中节点和边顺序并简化订单更新的编号。主要目的是区分同一 orderId 内被多次经过的节点。sequenceId 在节点和边之间共享，并定义遍历顺序。"
+                },
+                "nodeDescriptor": {
+                    "type": "string",
+                    "description": "用户定义的人类可读名称或描述符。不得用于逻辑目的。"
+                },
+                "released": {
+                    "type": "boolean",
+                    "description": "True 表示该节点属于基础段。False 表示该节点属于远景段。"
+                },
+                "nodePosition": {
+                    "description": "在全局项目专用世界坐标系中定义地图上的位置。每个楼层有自己的地图。所有地图必须使用相同的项目专用全局原点。对于不需要节点位置的移动机器人类型（例如循线移动机器人）为可选。",
+                    "type": "object",
+                    "required": [
+                        "x",
+                        "y",
+                        "mapId"
+                    ],
+                    "properties": {
+                        "x": {
+                            "type": "number",
+                            "description": "地图上参照地图坐标系的 X 位置。精度取决于具体实现。",
+                            "unit": "m"
+                        },
+                        "y": {
+                            "type": "number",
+                            "description": "地图上参照地图坐标系的 Y 位置。精度取决于具体实现。",
+                            "unit": "m"
+                        },
+                        "theta": {
+                            "type": "number",
+                            "description": "移动机器人要在节点上匹配的绝对朝向，匹配后该节点才被视为已遍历。如果已定义，移动机器人应在此节点上匹配该朝向。如果前一条边不允许旋转，移动机器人应在节点上旋转。如果后续边定义了不同的朝向但不允许旋转，移动机器人应在节点上旋转到该边期望的朝向，然后再进入该边。如果未定义，移动机器人无需旋转到不同于进入轨迹的朝向，即可将该节点视为已遍历。",
+                            "unit": "rad",
+                            "minimum": -3.1416,
+                            "maximum": 3.1416
+                        },
+                        "allowedDeviationXY": {
+                            "type": "object",
+                            "description": "指示移动机器人需要多精确地匹配节点位置，该节点才被视为已遍历。如果 a = b = 0.0：不允许偏差，意味着移动机器人应在其技术条件允许的范围内，尽可能精确地以运动学中心到达或通过节点位置。即使 allowedDeviationXY 小于移动机器人在技术上可行的范围，此规则同样适用。如果移动机器人支持此属性，但车队控制未为此节点定义该属性，移动机器人应假定 a 和 b 的值为 0.0。节点的坐标定义椭圆的中心。",
+                            "required": [
+                                "a",
+                                "b",
+                                "theta"
+                            ],
+                            "properties": {
+                                "a": {
+                                    "type": "number",
+                                    "description": "椭圆半长轴的长度，单位为米",
+                                    "unit": "m",
+                                    "minimum": 0
+                                },
+                                "b": {
+                                    "type": "number",
+                                    "description": "椭圆半短轴的长度，单位为米",
+                                    "unit": "m",
+                                    "minimum": 0
+                                },
+                                "theta": {
+                                    "type": "number",
+                                    "description": "旋转角度，单位为弧度",
+                                    "unit": "rad",
+                                    "minimum": -3.1416,
+                                    "maximum": 3.1416
+                                }
+                            }
+                        },
+                        "allowedDeviationTheta": {
+                            "type": "number",
+                            "description": "指示 theta 角允许的偏差大小。可接受的最小角度为 theta - allowedDeviationTheta，最大可接受角度为 theta + allowedDeviationTheta。",
+                            "unit": "rad",
+                            "minimum": 0,
+                            "maximum": 3.1416
+                        },
+                        "mapId": {
+                            "description": "位置所引用地图的唯一标识。",
+                            "type": "string"
+                        }
+                    }
+                },
+                "actions": {
+                    "description": "要在节点上执行的动作数组。如果不需要动作，则为空数组。",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/action"
+                    }
+                }
+            }
+        },
+        "edge": {
+            "type": "object",
+            "title": "edge（边）",
+            "required": [
+                "edgeId",
+                "sequenceId",
+                "released",
+                "actions"
+            ],
+            "properties": {
+                "edgeId": {
+                    "type": "string",
+                    "description": "边的标识符。在同一订单的边中可能不唯一。"
+                },
+                "sequenceId": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "用于跟踪订单中节点和边顺序并简化订单更新的编号。sequenceId 在节点和边之间共享，并定义遍历顺序。"
+                },
+                "edgeDescriptor": {
+                    "type": "string",
+                    "description": "用户定义的人类可读名称或描述符。不得用于逻辑目的。"
+                },
+                "released": {
+                    "type": "boolean",
+                    "description": "True 表示该边属于基础段。False 表示该边属于远景段。"
+                },
+                "maximumSpeed": {
+                    "type": "number",
+                    "description": "该边上允许的最高速度，单位为 m/s。速度由移动机器人测得的最快速度定义。",
+                    "unit": "m/s"
+                },
+                "maximumMobileRobotHeight": {
+                    "type": "number",
+                    "description": "该边上移动机器人（包括载荷）允许的最大高度，单位为米。",
+                    "unit": "m"
+                },
+                "minimumLoadHandlingDeviceHeight": {
+                    "type": "number",
+                    "description": "该边上载荷搬运装置允许的最小高度，单位为米",
+                    "unit": "m"
+                },
+                "orientation": {
+                    "type": "number",
+                    "description": "移动机器人在该边轨迹上的朝向。`orientationType` 的值决定应相对于全局项目专用地图坐标系解释，还是相对于边的轨迹切向解释。在切向情况下，0.0 表示向前行驶，PI 表示向后行驶。",
+                    "unit": "rad",
+                    "minimum": -3.1416,
+                    "maximum": 3.1416
+                },
+                "orientationType": {
+                    "type": "string",
+                    "description": "枚举 {GLOBAL, TANGENTIAL}：GLOBAL：相对于全局项目专用地图坐标系；TANGENTIAL：相对于边的切向。如果未定义，默认值为 TANGENTIAL。",
+                    "enum": [
+                        "GLOBAL",
+                        "TANGENTIAL"
+                    ]
+                },
+                "direction": {
+                    "type": "string",
+                    "description": "为循线或磁导线移动机器人设置路口处的方向，需预先定义（因移动机器人而异）。"
+                },
+                "reachOrientationBeforeEntering": {
+                    "type": "boolean",
+                    "description": "True：应在进入该边之前达到期望的边朝向。False：移动机器人可以在边上旋转到期望朝向。默认值：False。"
+                },
+                "maximumRotationSpeed": {
+                    "type": "number",
+                    "description": "最大旋转速度，单位为 rad/s。可选：如果未设置，则无限制。",
+                    "unit": "rad/s"
+                },
+                "trajectory": {
+                    "description": "该边的轨迹 JSON 对象，采用 NURBS。定义移动机器人在起始节点和终止节点之间应移动的曲线。可选：如果移动机器人无法处理轨迹，或移动机器人自行规划轨迹，则可以省略。",
+                    "$ref": "#/$defs/trajectory"
+                },
+                "length": {
+                    "type": "number",
+                    "description": "从起始节点到终止节点的路径距离，单位为米。可选：循线移动机器人使用此值在到达停止位置前降低速度。",
+                    "unit": "m"
+                },
+                "corridor": {
+                    "$ref": "#/$defs/corridor"
+                },
+                "actions": {
+                    "description": "包含详细信息的动作对象数组。",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/action"
+                    }
+                }
+            }
+        },
+        "trajectory": {
+            "type": "object",
+            "required": [
+                "controlPoints"
+            ],
+            "properties": {
+                "degree": {
+                    "type": "integer",
+                    "description": "定义轨迹的 NURBS 曲线的阶数。如果未定义，默认值为 1。",
+                    "minimum": 1
+                },
+                "knotVector": {
+                    "type": "array",
+                    "description": "确定控制点在何处以及如何影响 NURBS 曲线的参数值序列。",
+                    "items": {
+                        "type": "number",
+                        "minimum": 0.0,
+                        "maximum": 1.0
+                    }
+                },
+                "controlPoints": {
+                    "type": "array",
+                    "description": "定义 NURBS 控制点的 JSON controlPoint 对象列表，包括起点和终点。",
+                    "items": {
+                        "type": "object",
+                        "title": "controlPoint（控制点）",
+                        "required": [
+                            "x",
+                            "y"
+                        ],
+                        "properties": {
+                            "x": {
+                                "type": "number",
+                                "description": "在世界坐标系中描述的 X 坐标。",
+                                "unit": "m"
+                            },
+                            "y": {
+                                "type": "number",
+                                "description": "在世界坐标系中描述的 Y 坐标。",
+                                "unit": "m"
+                            },
+                            "weight": {
+                                "type": "number",
+                                "description": "该控制点对曲线的拉力权重。未定义时，默认值为 1.0。",
+                                "exclusiveMinimum": 0
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "action": {
+            "type": "object",
+            "description": "描述移动机器人可以执行的动作。",
+            "required": [
+                "actionId",
+                "actionType",
+                "blockingType"
+            ],
+            "properties": {
+                "actionType": {
+                    "type": "string",
+                    "description": "动作的名称。用于标识动作的功能。"
+                },
+                "actionId": {
+                    "type": "string",
+                    "description": "用于标识动作并将其映射到状态中的 actionState 的唯一 ID。建议：使用 UUID。"
+                },
+                "actionDescriptor": {
+                    "type": "string",
+                    "description": "用户定义的人类可读名称或描述符。不得用于逻辑目的。"
+                },
+                "blockingType": {
+                    "type": "string",
+                    "description": "规定动作是否允许在移动期间执行和/或与其他动作并行执行。NONE：允许行驶及其他动作；SINGLE：允许行驶但不允许其他动作；SOFT：允许其他动作但不允许行驶；HARD：是当时唯一允许的动作。",
+                    "enum": [
+                        "NONE",
+                        "SOFT",
+                        "SINGLE",
+                        "HARD"
+                    ]
+                },
+                "actionParameters": {
+                    "type": "array",
+                    "description": "指定动作的动作参数，例如 deviceId、loadId、external Triggers。",
+                    "items": {
+                        "title": "actionParameter（动作参数）",
+                        "type": "object",
+                        "required": [
+                            "key",
+                            "value"
+                        ],
+                        "properties": {
+                            "key": {
+                                "type": "string",
+                                "description": "动作参数的键。",
+                                "examples": [
+                                    "duration",
+                                    "direction",
+                                    "signal"
+                                ]
+                            },
+                            "value": {
+                                "type": [
+                                    "array",
+                                    "boolean",
+                                    "number",
+                                    "integer",
+                                    "string",
+                                    "object"
+                                ],
+                                "description": "动作参数的值",
+                                "examples": [
+                                    103.2,
+                                    "left",
+                                    true,
+                                    [
+                                        "arrays",
+                                        "are",
+                                        "also",
+                                        "valid"
+                                    ],
+                                    {
+                                        "objects": "as",
+                                        "well": true
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "retriable": {
+                    "type": "boolean",
+                    "description": "True：动作失败后可以进入 RETRIABLE 状态。False：动作失败后直接进入 FAILED 状态。默认值：false。"
+                }
+            }
+        },
+        "corridor": {
+            "description": "定义移动机器人可以偏离其轨迹的边界，例如用于避开障碍物。",
+            "type": "object",
+            "required": [
+                "leftWidth",
+                "rightWidth"
+            ],
+            "properties": {
+                "leftWidth": {
+                    "type": "number",
+                    "description": "定义相对于移动机器人轨迹向左的走廊宽度，单位为米。",
+                    "unit": "m",
+                    "minimum": 0.0
+                },
+                "rightWidth": {
+                    "type": "number",
+                    "description": "定义相对于移动机器人轨迹向右的走廊宽度，单位为米。",
+                    "unit": "m",
+                    "minimum": 0.0
+                },
+                "corridorReferencePoint": {
+                    "type": "string",
+                    "description": "定义边界适用于移动机器人的运动学中心还是轮廓。",
+                    "enum": [
+                        "KINEMATIC_CENTER",
+                        "CONTOUR"
+                    ]
+                },
+                "releaseRequired": {
+                    "type": "boolean",
+                    "description": "可选标志，指示机器人是否必须请求车队控制批准。如果未定义，则无需释放。"
+                },
+                "releaseLossBehavior": {
+                    "type": "string",
+                    "description": "定义在走廊许可到期或被车队控制撤销时机器人的行为。默认值：STOP",
+                    "enum": [
+                        "STOP",
+                        "RETURN"
+                    ]
+                }
+            }
+        }
+    }
+}

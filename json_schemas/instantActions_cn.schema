@@ -1,0 +1,133 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "instantActions（即时动作）",
+    "description": "用于发布移动机器人到达后应立即执行的 instantActions 的 JSON 模式。",
+    "required": [
+        "headerId",
+        "timestamp",
+        "version",
+        "manufacturer",
+        "serialNumber",
+        "actions"
+    ],
+    "subtopic": "/instantActions",
+    "type": "object",
+    "properties": {
+        "headerId": {
+            "type": "integer",
+            "description": "消息的协议头 ID。headerId 按主题定义，每发送一条消息（但不一定被接收）递增 1。",
+            "minimum": 0
+        },
+        "timestamp": {
+            "title": "timestamp（时间戳）",
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO8601 格式的时间戳（YYYY-MM-DDTHH:mm:ss.fffZ）。",
+            "examples": [
+                "2017-04-15T11:40:03.123Z"
+            ]
+        },
+        "version": {
+            "title": "版本",
+            "type": "string",
+            "description": "协议版本 [Major].[Minor].[Patch]",
+            "examples": [
+                "1.3.2"
+            ]
+        },
+        "manufacturer": {
+            "type": "string",
+            "description": "移动机器人的制造商"
+        },
+        "serialNumber": {
+            "type": "string",
+            "description": "移动机器人的序列号。"
+        },
+        "actions": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "description": "描述移动机器人可以执行的动作。",
+                "required": [
+                    "actionId",
+                    "actionType",
+                    "blockingType"
+                ],
+                "properties": {
+                    "actionType": {
+                        "type": "string",
+                        "description": "动作类型。用于标识动作的功能。"
+                    },
+                    "actionId": {
+                        "type": "string",
+                        "description": "用于标识动作并将其映射到状态中的 actionState 的唯一 ID。建议：使用 UUID。"
+                    },
+                    "actionDescriptor": {
+                        "type": "string",
+                        "description": "用户定义的人类可读名称或描述符。不得用于逻辑目的。"
+                    },
+                    "blockingType": {
+                        "type": "string",
+                        "description": "即时动作的阻塞类型始终为 NONE：动作可以与其他动作（包括移动）并行发生。",
+                        "enum": [
+                            "NONE"
+                        ]
+                    },
+                    "actionParameters": {
+                        "type": "array",
+                        "description": "指定动作的动作参数，例如 deviceId、loadId、external Triggers。",
+                        "items": {
+                            "title": "actionParameter（动作参数）",
+                            "type": "object",
+                            "required": [
+                                "key",
+                                "value"
+                            ],
+                            "properties": {
+                                "key": {
+                                    "type": "string",
+                                    "description": "动作参数的键。",
+                                    "examples": [
+                                        "duration",
+                                        "direction",
+                                        "signal"
+                                    ]
+                                },
+                                "value": {
+                                    "type": [
+                                        "array",
+                                        "boolean",
+                                        "number",
+                                        "integer",
+                                        "string",
+                                        "object"
+                                    ],
+                                    "description": "动作参数的值",
+                                    "examples": [
+                                        103.2,
+                                        "left",
+                                        true,
+                                        [
+                                            "arrays",
+                                            "are",
+                                            "also",
+                                            "valid"
+                                        ],
+                                        {
+                                            "objects": "as",
+                                            "well": true
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "retriable": {
+                        "type": "boolean",
+                        "description": "True：动作失败后可以进入 RETRIABLE 状态。False：动作失败后直接进入 FAILED 状态。默认值：false。"
+                    }
+                }
+            }
+        }
+    }
+}

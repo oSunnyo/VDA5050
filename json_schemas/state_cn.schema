@@ -1,0 +1,934 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "state（状态）",
+    "description": "移动机器人的状态。",
+    "subtopic": "/state",
+    "type": "object",
+    "required": [
+        "headerId",
+        "timestamp",
+        "version",
+        "manufacturer",
+        "serialNumber",
+        "orderId",
+        "orderUpdateId",
+        "lastNodeId",
+        "lastNodeSequenceId",
+        "nodeStates",
+        "edgeStates",
+        "driving",
+        "actionStates",
+        "instantActionStates",
+        "powerSupply",
+        "operatingMode",
+        "errors",
+        "safetyState"
+    ],
+    "properties": {
+        "headerId": {
+            "type": "integer",
+            "description": "消息的协议头 ID。headerId 按主题定义，每发送一条消息（但不一定被接收）递增 1。",
+            "minimum": 0
+        },
+        "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO8601 格式的时间戳（YYYY-MM-DDTHH:mm:ss.fffZ）。",
+            "examples": [
+                "2017-04-15T11:40:03.123Z"
+            ]
+        },
+        "version": {
+            "type": "string",
+            "description": "协议版本 [Major].[Minor].[Patch]",
+            "examples": [
+                "1.3.2"
+            ]
+        },
+        "manufacturer": {
+            "type": "string",
+            "description": "移动机器人的制造商"
+        },
+        "serialNumber": {
+            "type": "string",
+            "description": "移动机器人的序列号。"
+        },
+        "maps": {
+            "type": "array",
+            "description": "当前存储在移动机器人上的地图对象数组。",
+            "items": {
+                "$ref": "#/$defs/map"
+            }
+        },
+        "zoneSets": {
+            "type": "array",
+            "description": "当前存储在移动机器人上的 zoneSet 对象数组。",
+            "items": {
+                "$ref": "#/$defs/zoneSet"
+            }
+        },
+        "orderId": {
+            "type": "string",
+            "description": "当前订单或上一已完成订单的唯一订单标识。orderId 保留至收到新订单为止。如果没有先前的 orderId，则为空字符串（\"\"）。"
+        },
+        "orderUpdateId": {
+            "type": "integer",
+            "description": "用于标识移动机器人已接受订单更新的订单更新标识。如果没有先前的 orderUpdateId，则为 0。"
+        },
+        "lastNodeId": {
+            "type": "string",
+            "description": "最后到达节点的节点 ID，或移动机器人当前位于某节点时的当前节点（例如 \"node7\"）。如果没有 lastNodeId，则为空字符串（\"\"）。"
+        },
+        "lastNodeSequenceId": {
+            "type": "integer",
+            "description": "最后到达节点的序列 ID，或移动机器人当前位于某节点时的当前节点序列 ID。仅当 `lastNodeId` 不是空字符串时，此值才有效。如果 `lastNodeId` 为空字符串，则 `lastNodeSequenceId` 的值可以是任意的，应被忽略。"
+        },
+        "nodeStates": {
+            "type": "array",
+            "description": "为完成订单需要遍历的 nodeState 对象数组。空闲时为空列表。",
+            "items": {
+                "$ref": "#/$defs/nodeState"
+            }
+        },
+        "edgeStates": {
+            "type": "array",
+            "description": "为完成订单需要遍历的 edgeState 对象数组。空闲时为空列表。",
+            "items": {
+                "$ref": "#/$defs/edgeState"
+            }
+        },
+        "plannedPath": {
+            "$ref": "#/$defs/plannedPath"
+        },
+        "intermediatePath": {
+            "$ref": "#/$defs/intermediatePath"
+        },
+        "mobileRobotPosition": {
+            "$ref": "#/$defs/mobileRobotPosition"
+        },
+        "velocity": {
+            "type": "object",
+            "description": "移动机器人在其自身坐标系中的速度",
+            "properties": {
+                "vx": {
+                    "type": "number",
+                    "description": "移动机器人沿其 x 方向的速度",
+                    "unit": "m/s"
+                },
+                "vy": {
+                    "type": "number",
+                    "description": "移动机器人沿其 y 方向的速度",
+                    "unit": "m/s"
+                },
+                "omega": {
+                    "type": "number",
+                    "description": "移动机器人绕其 z 轴的转向速度。",
+                    "unit": "rad/s"
+                }
+            }
+        },
+        "loads": {
+            "type": "array",
+            "description": "移动机器人当前搬运的载荷。可选：如果移动机器人无法确定载荷状态，则从状态中省略该数组。如果移动机器人能够确定载荷状态但数组为空，则认为移动机器人未装载。",
+            "items": {
+                "$ref": "#/$defs/load"
+            }
+        },
+        "driving": {
+            "type": "boolean",
+            "description": "True：表示移动机器人正在行驶（手动或自动）。其他运动（例如提升运动）不包含在此。False：表示移动机器人未行驶。"
+        },
+        "paused": {
+            "type": "boolean",
+            "description": "True：移动机器人当前处于暂停状态，原因可能是按下了移动机器人上的物理按钮，或是由于即时动作。移动机器人可以恢复订单。False：移动机器人当前不处于暂停状态。"
+        },
+        "newBaseRequest": {
+            "type": "boolean",
+            "description": "True：移动机器人几乎到达基础段末端，如果未传输新的基础段将降低速度。这是提示车队控制发送新基础段的触发。False：不需要更新基础段。"
+        },
+        "zoneRequests": {
+            "description": "移动机器人当前活动的 zoneRequest 对象数组。如果没有活动的区域请求，则为空数组。",
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/zoneRequest"
+            }
+        },
+        "edgeRequests": {
+            "description": "移动机器人当前活动的 edgeRequest 对象数组。如果没有活动的边请求，则为空数组。",
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/edgeRequest"
+            }
+        },
+        "distanceSinceLastNode": {
+            "type": "number",
+            "description": "循线移动机器人用它来表示已驶过 lastNodeId 的距离。距离单位为米。"
+        },
+        "actionStates": {
+            "type": "array",
+            "description": "当前动作和尚未完成动作的数组。这可能包括来自先前节点但仍在进行中的动作。动作完成后，会发布更新后的状态消息，将 actionStatus 设置为 finished，并在适用时附带相应的 actionResult。",
+            "items": {
+                "$ref": "#/$defs/actionState"
+            }
+        },
+        "instantActionStates": {
+            "type": "array",
+            "description": "移动机器人收到的所有即时动作状态数组。如果移动机器人未收到任何即时动作，则为空数组。即时动作会保留在状态中，直到重启或执行 clearInstantActions 动作。",
+            "items": {
+                "$ref": "#/$defs/actionState"
+            }
+        },
+        "zoneActionStates": {
+            "type": "array",
+            "description": "所有处于结束状态或当前正在运行的区域动作数组；共享即将到来的动作是可选的。区域动作状态会保留在状态消息中，直到重启或执行 clearZoneActions 动作。",
+            "items": {
+                "$ref": "#/$defs/actionState"
+            }
+        },
+        "powerSupply": {
+            "$ref": "#/$defs/powerSupply"
+        },
+        "operatingMode": {
+            "type": "string",
+            "description": "移动机器人的当前运行模式。",
+            "enum": [
+                "STARTUP",
+                "AUTOMATIC",
+                "SEMIAUTOMATIC",
+                "INTERVENED",
+                "MANUAL",
+                "SERVICE",
+                "TEACH_IN"
+            ]
+        },
+        "errors": {
+            "type": "array",
+            "description": "错误对象数组。移动机器人的所有活动错误都应包含在数组中。空数组表示移动机器人没有活动错误。",
+            "items": {
+                "$ref": "#/$defs/error"
+            }
+        },
+        "information": {
+            "type": "array",
+            "description": "信息对象数组。空数组表示移动机器人没有信息。此字段只应用于可视化或调试——不得用于车队控制中的逻辑判断。",
+            "items": {
+                "$ref": "#/$defs/info"
+            }
+        },
+        "safetyState": {
+            "$ref": "#/$defs/safetyState"
+        }
+    },
+    "$defs": {
+        "map": {
+            "type": "object",
+            "title": "map（地图）",
+            "required": [
+                "mapId",
+                "mapVersion",
+                "mapStatus"
+            ],
+            "properties": {
+                "mapId": {
+                    "type": "string",
+                    "description": "地图的 ID，描述移动机器人工作空间的已定义区域。"
+                },
+                "mapVersion": {
+                    "type": "string",
+                    "description": "地图的版本。"
+                },
+                "mapDescriptor": {
+                    "type": "string",
+                    "description": "用户定义的人类可读名称或描述符。不得用于逻辑目的。"
+                },
+                "mapStatus": {
+                    "type": "string",
+                    "description": "地图状态信息，指示某地图版本当前是否在移动机器人上使用。ENABLED：表示该地图当前在移动机器人上处于活动/使用状态。每个 mapId 最多只能有一张地图的状态为 ENABLED。<br>DISABLED：表示该地图版本当前未在移动机器人上启用，因此可以应请求启用或删除。",
+                    "enum": [
+                        "ENABLED",
+                        "DISABLED"
+                    ]
+                }
+            }
+        },
+        "zoneSet": {
+            "type": "object",
+            "title": "zoneSet（区域集）",
+            "required": [
+                "zoneSetId",
+                "mapId",
+                "zoneSetStatus"
+            ],
+            "properties": {
+                "zoneSetId": {
+                    "type": "string",
+                    "description": "区域集的唯一标识符。"
+                },
+                "mapId": {
+                    "type": "string",
+                    "description": "相应地图的标识符。"
+                },
+                "zoneSetStatus": {
+                    "type": "string",
+                    "description": "ENABLED：表示该区域集当前在移动机器人上处于活动/使用状态。每张地图最多只能有一个区域集的状态为 ENABLED。DISABLED：表示该区域集当前未在移动机器人上启用，因此可以由车队控制启用或删除。",
+                    "enum": [
+                        "ENABLED",
+                        "DISABLED"
+                    ]
+                }
+            }
+        },
+        "nodeState": {
+            "type": "object",
+            "title": "nodeState（节点状态）",
+            "required": [
+                "nodeId",
+                "sequenceId",
+                "released"
+            ],
+            "properties": {
+                "nodeId": {
+                    "type": "string",
+                    "description": "节点的唯一标识符。同一节点可以在一条状态消息中多次引用。`sequenceId` 用于区分遍历顺序。"
+                },
+                "sequenceId": {
+                    "type": "integer",
+                    "description": "用于区分具有相同 nodeId 的多个节点的序列 ID。"
+                },
+                "nodeDescriptor": {
+                    "type": "string",
+                    "description": "用户定义的人类可读名称或描述符。不得用于逻辑目的。"
+                },
+                "released": {
+                    "type": "boolean",
+                    "description": "True：表示该节点属于基础段。False：表示该节点属于远景段。"
+                },
+                "nodePosition": {
+                    "type": "object",
+                    "description": "节点位置。可选：车队控制已拥有此信息。可以额外发送，例如用于调试目的。",
+                    "required": [
+                        "x",
+                        "y",
+                        "mapId"
+                    ],
+                    "properties": {
+                        "x": {
+                            "type": "number"
+                        },
+                        "y": {
+                            "type": "number"
+                        },
+                        "theta": {
+                            "type": "number",
+                            "unit": "rad",
+                            "minimum": -3.1416,
+                            "maximum": 3.1416
+                        },
+                        "mapId": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "edgeState": {
+            "type": "object",
+            "required": [
+                "edgeId",
+                "sequenceId",
+                "released"
+            ],
+            "properties": {
+                "edgeId": {
+                    "type": "string",
+                    "description": "边的唯一标识符。同一条边可以在一条状态消息中多次引用。`sequenceId` 用于区分遍历顺序。"
+                },
+                "sequenceId": {
+                    "type": "integer",
+                    "description": "用于区分具有相同 edgeId 的多条边的序列 ID"
+                },
+                "edgeDescriptor": {
+                    "type": "string",
+                    "description": "用户定义的人类可读名称或描述符。不得用于逻辑目的。"
+                },
+                "released": {
+                    "type": "boolean",
+                    "description": "True 表示该边属于基础段。False 表示该边属于远景段。"
+                },
+                "trajectory": {
+                    "$ref": "#/$defs/trajectory",
+                    "description": "报告先前已在布局中定义或作为订单一部分为该边发送的轨迹。"
+                }
+            }
+        },
+        "trajectory": {
+            "type": "object",
+            "description": "轨迹应以 NURBS 形式通信，定义见第 7.3 节“订单消息的实现”。轨迹段从移动机器人开始进入该边的点，延伸至其报告下一节点已遍历的点。",
+            "required": [
+                "controlPoints"
+            ],
+            "properties": {
+                "degree": {
+                    "type": "integer",
+                    "description": "定义影响曲线上任意给定点的控制点数量。增大阶数可提高可微性。如果未定义，默认值为 1。",
+                    "minimum": 1
+                },
+                "knotVector": {
+                    "type": "array",
+                    "description": "确定控制点在何处以及如何影响 NURBS 曲线的参数值序列。knotVector 的大小为控制点数量 + degree + 1。",
+                    "items": {
+                        "type": "number",
+                        "maximum": 1.0,
+                        "minimum": 0.0
+                    }
+                },
+                "controlPoints": {
+                    "type": "array",
+                    "description": "定义 NURBS 控制点的 JSON controlPoint 对象列表，包括起点和终点。",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "x",
+                            "y"
+                        ],
+                        "properties": {
+                            "x": {
+                                "type": "number"
+                            },
+                            "y": {
+                                "type": "number"
+                            },
+                            "weight": {
+                                "type": "number",
+                                "description": "该控制点对曲线的拉力权重。未定义时，默认值为 1.0。",
+                                "exclusiveMinimum": 0
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "plannedPath": {
+            "type": "object",
+            "description": "以 NURBS 形式表示机器人当前活动订单内的一段路径。",
+            "required": [
+                "trajectory"
+            ],
+            "properties": {
+                "trajectory": {
+                    "$ref": "#/$defs/trajectory"
+                },
+                "traversedNodes": {
+                    "type": "array",
+                    "description": "当前执行订单中通信的 nodeId 数组，这些节点在共享的规划路径内被遍历。",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "intermediatePath": {
+            "type": "object",
+            "description": "表示移动机器人能够用其传感器感知到的较近路径点的预计到达时间。",
+            "required": [
+                "polyline"
+            ],
+            "properties": {
+                "polyline": {
+                    "type": "array",
+                    "description": "折线各段的端点数组。",
+                    "items": {
+                        "type": "object",
+                        "description": "已定义折线内某一段的端点。",
+                        "required": [
+                            "x",
+                            "y",
+                            "eta"
+                        ],
+                        "properties": {
+                            "x": {
+                                "type": "number",
+                                "description": "在项目专用坐标系中描述的 X 坐标。",
+                                "unit": "m"
+                            },
+                            "y": {
+                                "type": "number",
+                                "description": "在项目专用坐标系中描述的 Y 坐标。",
+                                "unit": "m"
+                            },
+                            "theta": {
+                                "type": "number",
+                                "description": "移动机器人在项目专用坐标系中的绝对朝向。",
+                                "unit": "rad",
+                                "minimum": -3.1416,
+                                "maximum": 3.1416
+                            },
+                            "eta": {
+                                "type": "string",
+                                "description": "预计到达/遍历时间。格式为时间戳（ISO 8601，UTC）；YYYY-MM-DDTHH:mm:ss.fffZ（例如 '2017-04-15T11:40:03.123Z'）。"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "mobileRobotPosition": {
+            "type": "object",
+            "description": "移动机器人在地图上的当前位置。",
+            "required": [
+                "x",
+                "y",
+                "theta",
+                "mapId",
+                "localized"
+            ],
+            "properties": {
+                "x": {
+                    "type": "number",
+                    "unit": "m"
+                },
+                "y": {
+                    "type": "number",
+                    "unit": "m"
+                },
+                "theta": {
+                    "type": "number",
+                    "unit": "rad",
+                    "minimum": -3.1416,
+                    "maximum": 3.1416
+                },
+                "mapId": {
+                    "type": "string",
+                    "description": "地图的唯一标识。"
+                },
+                "localized": {
+                    "type": "boolean",
+                    "description": "True：移动机器人已定位。x、y 和 theta 可信。False：移动机器人未定位。x、y 和 theta 不可信。"
+                },
+                "localizationScore": {
+                    "type": "number",
+                    "description": "描述定位质量，因此例如可被 SLAM 移动机器人用于描述当前位置信息的准确程度。0.0：可能的最低置信度；1.0：可能的最高置信度。仅用于日志记录和可视化目的。",
+                    "minimum": 0.0,
+                    "maximum": 1.0
+                },
+                "deviationRange": {
+                    "type": "number",
+                    "description": "位置偏差范围的值，单位为米。对于无法估计自身偏差的移动机器人（例如基于网格定位）为可选。仅用于日志记录和可视化目的。",
+                    "unit": "m",
+                    "minimum": 0.0
+                }
+            }
+        },
+        "load": {
+            "type": "object",
+            "required": [],
+            "description": "载荷对象，在移动机器人有相关信息时描述该载荷。",
+            "title": "load（载荷）",
+            "properties": {
+                "loadId": {
+                    "type": "string",
+                    "description": "载荷的唯一标识编号（例如条码或 RFID）。如果移动机器人能够识别载荷但尚未识别，则为空字段。如果移动机器人无法识别载荷，则为可选。"
+                },
+                "loadType": {
+                    "type": "string",
+                    "description": "载荷类型。"
+                },
+                "loadPosition": {
+                    "type": "string",
+                    "description": "指示使用移动机器人的哪个载荷搬运/承载单元，例如在移动机器人有多个载荷承载位置/位置点的情况下。对于只有一个 loadPosition 的移动机器人，此字段为可选。",
+                    "examples": [
+                        "front",
+                        "back",
+                        "positionC1"
+                    ]
+                },
+                "boundingBoxReference": {
+                    "type": "object",
+                    "required": [
+                        "x",
+                        "y",
+                        "z"
+                    ],
+                    "description": "包围盒位置的参考点。参考点始终是包围盒底面（高度 = 0）的中心，并以移动机器人坐标系的坐标描述。",
+                    "properties": {
+                        "x": {
+                            "type": "number"
+                        },
+                        "y": {
+                            "type": "number"
+                        },
+                        "z": {
+                            "type": "number"
+                        },
+                        "theta": {
+                            "type": "number",
+                            "description": "载荷包围盒的朝向。对牵引列车等很重要。"
+                        }
+                    }
+                },
+                "loadDimensions": {
+                    "type": "object",
+                    "required": [
+                        "length",
+                        "width"
+                    ],
+                    "description": "载荷包围盒的尺寸，单位为米。",
+                    "properties": {
+                        "length": {
+                            "type": "number",
+                            "description": "载荷包围盒的绝对长度（沿移动机器人坐标系的 x 轴），单位为米。",
+                            "unit": "m",
+                            "minimum": 0.0
+                        },
+                        "width": {
+                            "type": "number",
+                            "description": "载荷包围盒的绝对宽度（沿移动机器人坐标系的 y 轴），单位为米。",
+                            "unit": "m",
+                            "minimum": 0.0
+                        },
+                        "height": {
+                            "type": "number",
+                            "description": "载荷包围盒的绝对高度，单位为米。可选：仅在已知时设置值。",
+                            "unit": "m",
+                            "minimum": 0.0
+                        }
+                    }
+                },
+                "weight": {
+                    "type": "number",
+                    "description": "载荷的绝对重量，单位为 kg。",
+                    "unit": "kg",
+                    "minimum": 0.0
+                }
+            }
+        },
+        "zoneRequest": {
+            "type": "object",
+            "description": "移动机器人发送给车队控制的区域信息。",
+            "required": [
+                "requestId",
+                "requestType",
+                "zoneId",
+                "zoneSetId",
+                "requestStatus"
+            ],
+            "properties": {
+                "requestId": {
+                    "type": "string",
+                    "description": "在所有活动请求中每台移动机器人范围内唯一的标识符。"
+                },
+                "requestType": {
+                    "type": "string",
+                    "enum": [
+                        "ACCESS",
+                        "REPLANNING"
+                    ],
+                    "description": "枚举，指定请求所涉及的区域类型。可行值为 ACCESS 或 REPLANNING。"
+                },
+                "zoneId": {
+                    "type": "string",
+                    "description": "在本地（区域集范围内）唯一的标识符，引用请求所涉及的区域。"
+                },
+                "zoneSetId": {
+                    "type": "string",
+                    "description": "由于 zoneId 仅在 zoneSet 内唯一，因此请求中包含 zoneSetId。"
+                },
+                "requestStatus": {
+                    "type": "string",
+                    "enum": [
+                        "REQUESTED",
+                        "QUEUED",
+                        "GRANTED",
+                        "REVOKED",
+                        "EXPIRED"
+                    ],
+                    "description": "提出请求时设置为 REQUESTED。在车队控制响应或更新后设置为 QUEUED、GRANTED 或 REVOKED。如果租期到期，应设置为 EXPIRED。"
+                },
+                "trajectory": {
+                    "$ref": "#/$defs/trajectory"
+                }
+            }
+        },
+        "edgeRequest": {
+            "type": "object",
+            "description": "移动机器人发送给车队控制的边请求信息。",
+            "required": [
+                "requestId",
+                "requestType",
+                "edgeId",
+                "sequenceId",
+                "requestStatus"
+            ],
+            "properties": {
+                "requestId": {
+                    "type": "string",
+                    "description": "在所有活动请求中每台移动机器人范围内唯一的标识符。"
+                },
+                "requestType": {
+                    "type": "string",
+                    "enum": [
+                        "CORRIDOR"
+                    ],
+                    "description": "枚举，指定请求类型。如果请求在定义的工作空间内偏离预定义轨迹，则设置为 'CORRIDOR'。"
+                },
+                "edgeId": {
+                    "type": "string",
+                    "description": "全局唯一标识符，引用请求所涉及的边。"
+                },
+                "sequenceId": {
+                    "type": "integer",
+                    "description": "用于跟踪订单内边顺序的编号。需要它来唯一标识订单中引用的边。"
+                },
+                "requestStatus": {
+                    "type": "string",
+                    "enum": [
+                        "REQUESTED",
+                        "QUEUED",
+                        "GRANTED",
+                        "REVOKED",
+                        "EXPIRED"
+                    ],
+                    "description": "提出请求时设置为 REQUESTED。在车队控制响应或更新后设置为 QUEUED、GRANTED 或 REVOKED。如果租期到期，设置为 EXPIRED。"
+                }
+            }
+        },
+        "actionState": {
+            "type": "object",
+            "required": [
+                "actionId",
+                "actionStatus"
+            ],
+            "title": "actionState（动作状态）",
+            "properties": {
+                "actionId": {
+                    "type": "string",
+                    "description": "唯一的 actionId",
+                    "examples": [
+                        "blink_123jdaimoim234"
+                    ]
+                },
+                "actionType": {
+                    "type": "string",
+                    "description": "动作的 actionType。可选：仅用于信息或可视化目的。订单已知该类型。"
+                },
+                "actionDescriptor": {
+                    "type": "string",
+                    "description": "用户定义的人类可读名称或描述符。不得用于逻辑目的。"
+                },
+                "actionStatus": {
+                    "type": "string",
+                    "description": "WAITING：等待触发（通过节点、进入边）；INITIALIZING：动作已触发，正在启动准备措施；RUNNING：动作正在运行；RETRIABLE：动作失败但可以重试；PAUSED：因即时动作或外部触发而暂停；FINISHED：动作已完成；FAILED：动作无法执行。",
+                    "enum": [
+                        "WAITING",
+                        "INITIALIZING",
+                        "RUNNING",
+                        "PAUSED",
+                        "RETRIABLE",
+                        "FINISHED",
+                        "FAILED"
+                    ]
+                },
+                "actionResult": {
+                    "type": "string",
+                    "description": "结果的描述，例如 RFID 读取的结果。错误将在 errors 中传输。"
+                }
+            }
+        },
+        "powerSupply": {
+            "type": "object",
+            "required": [
+                "stateOfCharge",
+                "charging"
+            ],
+            "description": "包含所有电池相关信息。",
+            "properties": {
+                "stateOfCharge": {
+                    "type": "number",
+                    "description": "移动机器人的荷电状态。对于持续供电的移动机器人，该字段应为 100。",
+                    "minimum": 0,
+                    "maximum": 100
+                },
+                "batteryVoltage": {
+                    "type": "number",
+                    "description": "电池电压"
+                },
+                "batteryCurrent": {
+                    "type": "number",
+                    "description": "电池电流，单位为安培（A）"
+                },
+                "batteryHealth": {
+                    "type": "integer",
+                    "description": "健康状态，以百分比表示。",
+                    "minimum": 0,
+                    "maximum": 100
+                },
+                "charging": {
+                    "type": "boolean",
+                    "description": "True：正在充电。False：移动机器人当前未充电。"
+                },
+                "range": {
+                    "type": "integer",
+                    "description": "当前荷电状态下估计的可行驶里程，单位为米。",
+                    "minimum": 0
+                }
+            }
+        },
+        "error": {
+            "type": "object",
+            "required": [
+                "errorType",
+                "errorLevel"
+            ],
+            "title": "Error（错误）",
+            "properties": {
+                "errorType": {
+                    "type": "string",
+                    "description": "错误类型，可扩展枚举。"
+                },
+                "errorReferences": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "title": "errorReference（错误引用）",
+                        "description": "引用数组（例如 nodeId、edgeId、orderId、actionId 等），用于提供与该错误相关的更多信息。",
+                        "properties": {
+                            "referenceKey": {
+                                "type": "string",
+                                "description": "指定所用引用的类型（例如 nodeId、edgeId、orderId、actionId 等）。"
+                            },
+                            "referenceValue": {
+                                "type": "string",
+                                "description": "属于引用键的值。例如，发生错误的节点 ID。"
+                            }
+                        },
+                        "required": [
+                            "referenceKey",
+                            "referenceValue"
+                        ]
+                    }
+                },
+                "errorDescription": {
+                    "type": "string",
+                    "description": "详细描述，提供错误的细节和可能原因。"
+                },
+                "errorDescriptionTranslations": {
+                    "type": "array",
+                    "description": "错误描述译文数组。",
+                    "items": {
+                        "$ref": "#/$defs/translation"
+                    }
+                },
+                "errorHint": {
+                    "type": "string",
+                    "description": "关于如何处理或解决所报告错误的提示。"
+                },
+                "errorHintTranslations": {
+                    "type": "array",
+                    "description": "错误提示译文数组。",
+                    "items": {
+                        "$ref": "#/$defs/translation"
+                    }
+                },
+                "errorLevel": {
+                    "type": "string",
+                    "description": "WARNING：无需立即处理，移动机器人能够继续当前订单并接受新订单。URGENT：需要立即处理，移动机器人能够继续当前订单并接受新订单。CRITICAL：需要立即处理，移动机器人无法继续当前订单，但可以接受新订单。FATAL：需要人工介入，移动机器人无法继续当前订单或接受新订单。",
+                    "enum": [
+                        "WARNING",
+                        "URGENT",
+                        "CRITICAL",
+                        "FATAL"
+                    ]
+                }
+            }
+        },
+        "translation": {
+            "type": "object",
+            "title": "translation（翻译）",
+            "description": "给定语言代码的文本译文。",
+            "required": [
+                "translationKey",
+                "translationValue"
+            ],
+            "properties": {
+                "translationKey": {
+                    "type": "string",
+                    "description": "按 ISO 639-1 指定译文的语言。"
+                },
+                "translationValue": {
+                    "type": "string",
+                    "description": "翻译键对应语言的译文。"
+                }
+            }
+        },
+        "info": {
+            "type": "object",
+            "required": [
+                "infoType",
+                "infoLevel"
+            ],
+            "properties": {
+                "infoType": {
+                    "type": "string",
+                    "description": "信息的类型/名称。"
+                },
+                "infoReferences": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "referenceKey",
+                            "referenceValue"
+                        ],
+                        "title": "infoReference（信息引用）",
+                        "description": "引用数组。",
+                        "properties": {
+                            "referenceKey": {
+                                "type": "string",
+                                "description": "引用类型（例如 headerId、orderId、actionId 等）。"
+                            },
+                            "referenceValue": {
+                                "type": "string",
+                                "description": "属于引用键的值。"
+                            }
+                        }
+                    }
+                },
+                "infoDescriptor": {
+                    "type": "string",
+                    "description": "用户定义的人类可读名称或描述符。不得用于逻辑目的。"
+                },
+                "infoLevel": {
+                    "type": "string",
+                    "description": "DEBUG：用于调试。INFO：用于可视化。",
+                    "enum": [
+                        "INFO",
+                        "DEBUG"
+                    ]
+                }
+            }
+        },
+        "safetyState": {
+            "type": "object",
+            "required": [
+                "activeEmergencyStop",
+                "fieldViolation"
+            ],
+            "description": "包含所有安全相关信息。",
+            "properties": {
+                "activeEmergencyStop": {
+                    "type": "string",
+                    "description": "急停类型：MANUAL：急停必须在移动机器人上手动确认。REMOTE：设施急停必须远程确认。NONE：未激活急停。",
+                    "enum": [
+                        "MANUAL",
+                        "REMOTE",
+                        "NONE"
+                    ]
+                },
+                "fieldViolation": {
+                    "type": "boolean",
+                    "description": "保护区域被侵入。True：区域被侵入。False：区域未被侵入。"
+                }
+            }
+        }
+    }
+}

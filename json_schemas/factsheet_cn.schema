@@ -1,0 +1,924 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "移动机器人功能表（Factsheet）",
+    "description": "factsheet 提供有关特定移动机器人型号系列的基本信息。这些信息可用于比较不同移动机器人类型，并可应用于移动机器人系统的规划、选型计算和仿真。factsheet 还包括移动机器人通信接口的信息，这些信息是将某型号系列移动机器人集成到符合 VDA 5050 的车队控制中所必需的。",
+    "required": [
+        "headerId",
+        "timestamp",
+        "version",
+        "manufacturer",
+        "serialNumber",
+        "typeSpecification",
+        "physicalParameters",
+        "protocolLimits",
+        "protocolFeatures",
+        "mobileRobotGeometry",
+        "loadSpecification"
+    ],
+    "subtopic": "/factsheet",
+    "type": "object",
+    "properties": {
+        "headerId": {
+            "type": "integer",
+            "description": "消息的协议头 ID。headerId 按主题定义，每发送一条消息（但不一定被接收）递增 1。",
+            "minimum": 0
+        },
+        "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO8601 格式的时间戳（YYYY-MM-DDTHH:mm:ss.fffZ）。",
+            "examples": [
+                "2017-04-15T11:40:03.123Z"
+            ]
+        },
+        "version": {
+            "title": "版本",
+            "type": "string",
+            "description": "协议版本 [Major].[Minor].[Patch]",
+            "examples": [
+                "1.3.2"
+            ]
+        },
+        "manufacturer": {
+            "type": "string",
+            "description": "移动机器人的制造商"
+        },
+        "serialNumber": {
+            "type": "string",
+            "description": "移动机器人的序列号"
+        },
+        "typeSpecification": {
+            "type": "object",
+            "required": [
+                "seriesName",
+                "mobileRobotKinematics",
+                "mobileRobotClass",
+                "maximumLoadMass",
+                "localizationTypes",
+                "navigationTypes"
+            ],
+            "description": "这些参数通常规定移动机器人的类别和能力",
+            "properties": {
+                "seriesName": {
+                    "type": "string",
+                    "description": "制造商指定的自由文本通用系列名称"
+                },
+                "seriesDescription": {
+                    "type": "string",
+                    "description": "移动机器人型号系列的自由文本人类可读描述"
+                },
+                "mobileRobotKinematics": {
+                    "type": "string",
+                    "description": "移动机器人运动学类型的简化描述。可扩展枚举：DIFFERENTIAL、OMNIDIRECTIONAL、THREE_WHEEL"
+                },
+                "mobileRobotClass": {
+                    "type": "string",
+                    "description": "移动机器人类别的简化描述。可扩展枚举：FORKLIFT、CONVEYOR、TUGGER、CARRIER"
+                },
+                "maximumLoadMass": {
+                    "type": "number",
+                    "description": "最大可装载质量",
+                    "unit": "kg",
+                    "minimum": 0
+                },
+                "localizationTypes": {
+                    "type": "array",
+                    "description": "定位类型的简化描述。",
+                    "items": {
+                        "type": "string",
+                        "description": "定位类型的简化描述。可扩展枚举：NATURAL、REFLECTOR、RFID、DMC、SPOT、GRID"
+                    }
+                },
+                "navigationTypes": {
+                    "type": "array",
+                    "description": "移动机器人支持的路径规划类型列表，按优先级排序",
+                    "items": {
+                        "type": "string",
+                        "description": "规划类型。可扩展枚举：PHYSICAL_LINE_GUIDED、VIRTUAL_LINE_GUIDED、FREELY_NAVIGATING"
+                    }
+                },
+                "supportedZones": {
+                    "type": "array",
+                    "description": "移动机器人支持的区域类型数组。",
+                    "items": {
+                        "type": "string",
+                        "enum": [
+                            "BLOCKED",
+                            "LINE_GUIDED",
+                            "RELEASE",
+                            "COORDINATED_REPLANNING",
+                            "SPEED_LIMIT",
+                            "ACTION",
+                            "PRIORITY",
+                            "PENALTY",
+                            "DIRECTED",
+                            "BIDIRECTED"
+                        ]
+                    }
+                }
+            }
+        },
+        "physicalParameters": {
+            "type": "object",
+            "required": [
+                "minimumSpeed",
+                "maximumSpeed",
+                "maximumAcceleration",
+                "maximumDeceleration",
+                "minimumHeight",
+                "maximumHeight",
+                "width",
+                "length"
+            ],
+            "description": "这些参数规定移动机器人的基本物理属性",
+            "properties": {
+                "minimumSpeed": {
+                    "type": "number",
+                    "description": "移动机器人的最小受控连续速度",
+                    "unit": "m/s",
+                    "minimum": 0.0
+                },
+                "maximumSpeed": {
+                    "type": "number",
+                    "description": "移动机器人的最大速度",
+                    "unit": "m/s",
+                    "minimum": 0.0
+                },
+                "minimumAngularSpeed": {
+                    "type": "number",
+                    "description": "移动机器人的最小受控连续旋转速度",
+                    "unit": "rad/s",
+                    "minimum": 0.0
+                },
+                "maximumAngularSpeed": {
+                    "type": "number",
+                    "description": "移动机器人的最大旋转速度",
+                    "unit": "rad/s",
+                    "minimum": 0.0
+                },
+                "maximumAcceleration": {
+                    "type": "number",
+                    "description": "最大载荷下的最大加速度",
+                    "unit": "m/s^2",
+                    "minimum": 0.0
+                },
+                "maximumDeceleration": {
+                    "type": "number",
+                    "description": "最大载荷下的最大减速度",
+                    "unit": "m/s^2"
+                },
+                "minimumHeight": {
+                    "type": "number",
+                    "description": "移动机器人的最小高度",
+                    "unit": "m"
+                },
+                "maximumHeight": {
+                    "type": "number",
+                    "description": "移动机器人的最大高度",
+                    "unit": "m"
+                },
+                "width": {
+                    "type": "number",
+                    "description": "移动机器人的宽度",
+                    "unit": "m"
+                },
+                "length": {
+                    "type": "number",
+                    "description": "移动机器人的长度",
+                    "unit": "m"
+                }
+            }
+        },
+        "protocolLimits": {
+            "type": "object",
+            "required": [
+                "maximumStringLengths",
+                "maximumArrayLengths",
+                "timing"
+            ],
+            "description": "该 JSON 对象描述移动机器人的协议限制。如果某参数未定义或设置为零，则该参数没有明确限制。",
+            "properties": {
+                "maximumStringLengths": {
+                    "type": "object",
+                    "description": "字符串的最大长度",
+                    "properties": {
+                        "maximumMessageLength": {
+                            "type": "integer",
+                            "description": "最大 MQTT 消息长度",
+                            "minimum": 0
+                        },
+                        "maximumTopicSerialLength": {
+                            "type": "integer",
+                            "description": "MQTT 主题中 serial-number 部分的最大长度。受影响参数：order.serialNumber、instantActions.serialNumber、state.serialNumber、visualization.serialNumber、connection.serialNumber、zoneSet.serialNumber、responses.serialNumber",
+                            "minimum": 0
+                        },
+                        "maximumTopicElementLength": {
+                            "type": "integer",
+                            "description": "MQTT 主题中所有其他部分的最大长度。受影响参数：order.timestamp、order.version、order.manufacturer、instantActions.timestamp、instantActions.version、instantActions.manufacturer、state.timestamp、state.version、state.manufacturer、visualization.timestamp、visualization.version、visualization.manufacturer、connection.timestamp、connection.version、connection.manufacturer、zoneSet.timestamp、zoneSet.version、zoneSet.manufacturer、responses.timestamp、responses.version、responses.manufacturer",
+                            "minimum": 0
+                        },
+                        "maximumIdLength": {
+                            "type": "integer",
+                            "description": "ID 字符串的最大长度。受影响参数：order.orderId、node.nodeId、nodePosition.mapId、action.actionId、edge.edgeId、map.mapId、zoneSet.zoneSetId、zone.zoneId、zoneRequest.requestId、edgeRequest.requestId",
+                            "minimum": 0
+                        },
+                        "idNumericalOnly": {
+                            "type": "boolean",
+                            "description": "如果为 true，ID 字符串只能包含数字值"
+                        },
+                        "maximumLoadIdLength": {
+                            "type": "integer",
+                            "description": "loadId 字符串的最大长度",
+                            "minimum": 0
+                        }
+                    }
+                },
+                "maximumArrayLengths": {
+                    "type": "object",
+                    "description": "数组的最大长度",
+                    "properties": {
+                        "order.nodes": {
+                            "type": "integer",
+                            "description": "移动机器人可处理的每个订单的最大节点数",
+                            "minimum": 0
+                        },
+                        "order.edges": {
+                            "type": "integer",
+                            "description": "移动机器人可处理的每个订单的最大边数",
+                            "minimum": 0
+                        },
+                        "node.actions": {
+                            "type": "integer",
+                            "description": "移动机器人可处理的每个节点的最大动作数",
+                            "minimum": 0
+                        },
+                        "edge.actions": {
+                            "type": "integer",
+                            "description": "移动机器人可处理的每条边的最大动作数",
+                            "minimum": 0
+                        },
+                        "action.actionParameters": {
+                            "type": "integer",
+                            "description": "移动机器人可处理的每个动作的最大参数数",
+                            "minimum": 0
+                        },
+                        "instantActions": {
+                            "type": "integer",
+                            "description": "移动机器人可处理的每条消息的最大即时动作数",
+                            "minimum": 0
+                        },
+                        "trajectory.knotVector": {
+                            "type": "integer",
+                            "description": "移动机器人可处理的每条轨迹的最大节点值（knot）数",
+                            "minimum": 0
+                        },
+                        "trajectory.controlPoints": {
+                            "type": "integer",
+                            "description": "移动机器人可处理的每条轨迹的最大控制点数",
+                            "minimum": 0
+                        },
+                        "zoneSet.zones": {
+                            "type": "integer",
+                            "description": "移动机器人可处理的每个区域集的最大区域数",
+                            "minimum": 0
+                        },
+                        "state.nodeStates": {
+                            "type": "integer",
+                            "description": "移动机器人发送的最大 nodeStates 数量，即移动机器人基础段中的最大节点数",
+                            "minimum": 0
+                        },
+                        "state.edgeStates": {
+                            "type": "integer",
+                            "description": "移动机器人发送的最大 edgeStates 数量，即移动机器人基础段中的最大边数",
+                            "minimum": 0
+                        },
+                        "state.loads": {
+                            "type": "integer",
+                            "description": "移动机器人发送的最大 load 对象数",
+                            "minimum": 0
+                        },
+                        "state.actionStates": {
+                            "type": "integer",
+                            "description": "移动机器人发送的最大 actionStates 数量",
+                            "minimum": 0
+                        },
+                        "state.instantActionStates": {
+                            "type": "integer",
+                            "description": "移动机器人发送的最大 instantActionStates 数量",
+                            "minimum": 0
+                        },
+                        "state.zoneActionStates": {
+                            "type": "integer",
+                            "description": "移动机器人发送的最大 zoneActionStates 数量",
+                            "minimum": 0
+                        },
+                        "state.errors": {
+                            "type": "integer",
+                            "description": "移动机器人在一条状态消息中发送的最大错误数",
+                            "minimum": 0
+                        },
+                        "state.information": {
+                            "type": "integer",
+                            "description": "移动机器人在一条状态消息中发送的最大信息对象数",
+                            "minimum": 0
+                        },
+                        "error.errorReferences": {
+                            "type": "integer",
+                            "description": "移动机器人为每个错误发送的最大错误引用数",
+                            "minimum": 0
+                        },
+                        "information.infoReferences": {
+                            "type": "integer",
+                            "description": "移动机器人为每条信息发送的最大信息引用数",
+                            "minimum": 0
+                        }
+                    }
+                },
+                "timing": {
+                    "type": "object",
+                    "required": [
+                        "minimumOrderInterval",
+                        "minimumStateInterval"
+                    ],
+                    "description": "时间信息",
+                    "properties": {
+                        "minimumOrderInterval": {
+                            "type": "number",
+                            "description": "向移动机器人发送订单消息的最小间隔",
+                            "unit": "s",
+                            "minimum": 0.0
+                        },
+                        "minimumStateInterval": {
+                            "type": "number",
+                            "description": "发送状态消息的最小间隔",
+                            "unit": "s",
+                            "minimum": 0.0
+                        },
+                        "defaultStateInterval": {
+                            "type": "number",
+                            "description": "发送状态消息的默认间隔；如果未定义，则使用主文档中的默认值",
+                            "unit": "s",
+                            "minimum": 0.0
+                        },
+                        "visualizationInterval": {
+                            "type": "number",
+                            "description": "在 visualization 主题上发送消息的默认间隔",
+                            "unit": "s",
+                            "minimum": 0.0
+                        }
+                    }
+                }
+            }
+        },
+        "protocolFeatures": {
+            "type": "object",
+            "required": [
+                "optionalParameters",
+                "mobileRobotActions"
+            ],
+            "description": "VDA5050 协议支持的功能",
+            "properties": {
+                "optionalParameters": {
+                    "type": "array",
+                    "description": "支持和/或要求的可选参数列表。此处未列出的可选参数，视为移动机器人不支持。",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "parameter",
+                            "support"
+                        ],
+                        "properties": {
+                            "parameter": {
+                                "type": "string",
+                                "description": "可选参数的完整名称，例如 \"order.nodes.nodePosition.allowedDeviationTheta\""
+                            },
+                            "support": {
+                                "type": "string",
+                                "description": "可选参数的支持类型，可能的值：SUPPORTED：按规范支持该可选参数。REQUIRED：该可选参数是移动机器人正常运行所必需的。",
+                                "enum": [
+                                    "SUPPORTED",
+                                    "REQUIRED"
+                                ]
+                            },
+                            "description": {
+                                "type": "string",
+                                "description": "自由文本。可选参数的描述。例如，该类型移动机器人为什么需要可选参数 \"direction\" 以及它可以包含哪些值。参数 \"nodeMarker\" 只能包含无符号整数。NURBS 支持仅限于直线和圆弧段。"
+                            }
+                        }
+                    }
+                },
+                "mobileRobotActions": {
+                    "type": "array",
+                    "description": "该移动机器人支持的所有带参数动作的列表。包括 VDA 5050 中规定的标准动作和制造商特定动作",
+                    "items": {
+                        "required": [
+                            "actionType",
+                            "actionScopes",
+                            "pauseAllowed",
+                            "cancelAllowed"
+                        ],
+                        "type": "object",
+                        "properties": {
+                            "actionType": {
+                                "type": "string",
+                                "description": "与 action.actionType 对应的唯一 actionType"
+                            },
+                            "actionDescription": {
+                                "type": "string",
+                                "description": "自由文本：动作的描述"
+                            },
+                            "actionScopes": {
+                                "type": "array",
+                                "description": "使用此动作类型的允许范围列表。INSTANT：可作为 instantAction 使用；NODE：可在节点上使用；EDGE：可在边上使用；ZONE：可作为区域动作使用。",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "INSTANT",
+                                        "NODE",
+                                        "EDGE",
+                                        "ZONE"
+                                    ]
+                                }
+                            },
+                            "actionParameters": {
+                                "type": "array",
+                                "description": "参数列表。如果未定义，则该动作没有参数",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "key",
+                                        "valueDataType"
+                                    ],
+                                    "properties": {
+                                        "key": {
+                                            "type": "string",
+                                            "description": "参数的键字符串"
+                                        },
+                                        "valueDataType": {
+                                            "type": "string",
+                                            "description": "值的数据类型，可能的数据类型：BOOL、NUMBER、INTEGER、STRING、OBJECT、ARRAY",
+                                            "enum": [
+                                                "BOOL",
+                                                "NUMBER",
+                                                "INTEGER",
+                                                "STRING",
+                                                "OBJECT",
+                                                "ARRAY"
+                                            ]
+                                        },
+                                        "description": {
+                                            "type": "string",
+                                            "description": "自由文本：参数的描述"
+                                        },
+                                        "isOptional": {
+                                            "type": "boolean",
+                                            "description": "True：可选参数"
+                                        }
+                                    }
+                                }
+                            },
+                            "actionResult": {
+                                "type": "string",
+                                "description": "自由文本：结果的描述"
+                            },
+                            "blockingTypes": {
+                                "type": "array",
+                                "description": "已定义动作的可能阻塞类型数组。",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "NONE",
+                                        "SOFT",
+                                        "SINGLE",
+                                        "HARD"
+                                    ]
+                                }
+                            },
+                            "pauseAllowed": {
+                                "type": "boolean",
+                                "description": "True：动作可以通过 startPause 暂停。False：动作不能暂停。"
+                            },
+                            "cancelAllowed": {
+                                "type": "boolean",
+                                "description": "True：动作可以通过 cancelOrder 取消。False：动作不能取消。"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "mobileRobotGeometry": {
+            "type": "object",
+            "description": "移动机器人几何结构的详细定义",
+            "properties": {
+                "wheelDefinitions": {
+                    "type": "array",
+                    "description": "车轮列表，包含车轮布置和几何结构",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "type",
+                            "isActiveDriven",
+                            "isActiveSteered",
+                            "position",
+                            "diameter",
+                            "width"
+                        ],
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "description": "车轮类型。可扩展枚举：DRIVE、CASTER、FIXED、MECANUM"
+                            },
+                            "isActiveDriven": {
+                                "type": "boolean",
+                                "description": "True：车轮为主动驱动"
+                            },
+                            "isActiveSteered": {
+                                "type": "boolean",
+                                "description": "True：车轮为主动转向"
+                            },
+                            "position": {
+                                "type": "object",
+                                "required": [
+                                    "x",
+                                    "y"
+                                ],
+                                "properties": {
+                                    "x": {
+                                        "type": "number",
+                                        "description": "移动机器人坐标系中的 X 位置",
+                                        "unit": "m"
+                                    },
+                                    "y": {
+                                        "type": "number",
+                                        "description": "移动机器人坐标系中的 Y 位置",
+                                        "unit": "m"
+                                    },
+                                    "theta": {
+                                        "type": "number",
+                                        "description": "车轮在移动机器人坐标系中的朝向。固定轮需要此信息",
+                                        "unit": "rad"
+                                    }
+                                }
+                            },
+                            "diameter": {
+                                "type": "number",
+                                "description": "车轮的公称直径",
+                                "unit": "m"
+                            },
+                            "width": {
+                                "type": "number",
+                                "description": "车轮的公称宽度",
+                                "unit": "m"
+                            },
+                            "centerDisplacement": {
+                                "type": "number",
+                                "unit": "m",
+                                "description": "车轮中心到旋转点的公称位移（脚轮需要）。如果未定义该参数，则假定为 0"
+                            },
+                            "constraints": {
+                                "type": "string",
+                                "description": "自由文本：可由制造商用于定义约束"
+                            }
+                        }
+                    }
+                },
+                "envelopes2d": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "envelope2dId",
+                            "vertices"
+                        ],
+                        "properties": {
+                            "envelope2dId": {
+                                "type": "string",
+                                "description": "包络曲线集的标识符。"
+                            },
+                            "vertices": {
+                                "type": "array",
+                                "description": "包络曲线定义为多边形。应假定其为闭合的。只能使用简单多边形。",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "x",
+                                        "y"
+                                    ],
+                                    "properties": {
+                                        "x": {
+                                            "type": "number",
+                                            "description": "多边形点的 X 位置",
+                                            "unit": "m"
+                                        },
+                                        "y": {
+                                            "type": "number",
+                                            "description": "多边形点的 Y 位置",
+                                            "unit": "m"
+                                        }
+                                    }
+                                }
+                            },
+                            "description": {
+                                "type": "string",
+                                "description": "自由文本：包络曲线集的描述"
+                            }
+                        }
+                    }
+                },
+                "envelopes3d": {
+                    "type": "array",
+                    "description": "移动机器人的 3D 包络曲线列表（德语：\"Hüllkurven\"）",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "envelope3dId",
+                            "format"
+                        ],
+                        "properties": {
+                            "envelope3dId": {
+                                "type": "string",
+                                "description": "包络曲线集的标识符。"
+                            },
+                            "format": {
+                                "type": "string",
+                                "description": "数据格式，例如 DXF"
+                            },
+                            "data": {
+                                "type": "object",
+                                "description": "3D 包络曲线数据，格式在 \"format\" 中指定"
+                            },
+                            "url": {
+                                "type": "string",
+                                "description": "用于下载 3D 包络曲线数据的协议和 URL 定义，例如 ftp://xxx.yyy.com/ac4dgvhoif5tghji"
+                            },
+                            "description": {
+                                "type": "string",
+                                "description": "自由文本：包络曲线集的描述"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "loadSpecification": {
+            "type": "object",
+            "description": "载荷能力的抽象规范",
+            "properties": {
+                "loadPositions": {
+                    "type": "array",
+                    "description": "载荷位置/载荷搬运装置列表。此列表包含参数 \"state.loads[].loadPosition\" 以及 pick 和 drop 动作的动作参数 \"loadHandlingDevice\" 的有效值。如果此列表不存在或为空，则移动机器人没有载荷搬运装置。",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "loadSets": {
+                    "type": "array",
+                    "description": "移动机器人可处理的载荷集列表",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "setName",
+                            "loadType"
+                        ],
+                        "properties": {
+                            "setName": {
+                                "type": "string",
+                                "description": "载荷集的唯一名称，例如 DEFAULT、SET1、..."
+                            },
+                            "loadType": {
+                                "type": "string",
+                                "description": "载荷类型，例如 EPAL、XLT1200、..."
+                            },
+                            "loadPositions": {
+                                "type": "array",
+                                "description": "此载荷集适用的载荷位置（即载荷搬运装置）列表。如果此参数不存在或为空，则该载荷集适用于此移动机器人上的所有载荷搬运装置。",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "boundingBoxReference": {
+                                "type": "object",
+                                "required": [
+                                    "x",
+                                    "y",
+                                    "z"
+                                ],
+                                "description": "载荷包围盒参考点，如状态消息中参数 loads[] 所定义",
+                                "properties": {
+                                    "x": {
+                                        "type": "number",
+                                        "description": "参考点的 X 坐标。"
+                                    },
+                                    "y": {
+                                        "type": "number",
+                                        "description": "参考点的 Y 坐标。"
+                                    },
+                                    "z": {
+                                        "type": "number",
+                                        "description": "参考点的 Z 坐标。"
+                                    },
+                                    "theta": {
+                                        "type": "number",
+                                        "description": "载荷包围盒的朝向。对牵引列车等很重要。"
+                                    }
+                                }
+                            },
+                            "loadDimensions": {
+                                "type": "object",
+                                "required": [
+                                    "length",
+                                    "width"
+                                ],
+                                "properties": {
+                                    "length": {
+                                        "type": "number",
+                                        "description": "载荷包围盒的绝对长度（沿移动机器人坐标系的 x 轴），单位为米。"
+                                    },
+                                    "width": {
+                                        "type": "number",
+                                        "description": "载荷包围盒的绝对宽度（沿移动机器人坐标系的 y 轴），单位为米。"
+                                    },
+                                    "height": {
+                                        "type": "number",
+                                        "description": "载荷包围盒的绝对高度。可选：仅在已知时设置值。"
+                                    }
+                                }
+                            },
+                            "maximumWeight": {
+                                "type": "number",
+                                "description": "载荷类型的最大重量",
+                                "unit": "kg",
+                                "minimum": 0.0
+                            },
+                            "minimumLoadhandlingHeight": {
+                                "type": "number",
+                                "unit": "m",
+                                "description": "处理此载荷类型和重量时允许的最小高度。引用 boundingBoxReference",
+                                "minimum": 0.0
+                            },
+                            "maximumLoadhandlingHeight": {
+                                "type": "number",
+                                "unit": "m",
+                                "description": "处理此载荷类型和重量时允许的最大高度。引用 boundingBoxReference",
+                                "minimum": 0.0
+                            },
+                            "minimumLoadhandlingDepth": {
+                                "type": "number",
+                                "unit": "m",
+                                "description": "处理此载荷类型和重量时允许的最小深度。引用 boundingBoxReference"
+                            },
+                            "maximumLoadhandlingDepth": {
+                                "type": "number",
+                                "unit": "m",
+                                "description": "处理此载荷类型和重量时允许的最大深度。引用 boundingBoxReference"
+                            },
+                            "minimumLoadhandlingTilt": {
+                                "type": "number",
+                                "unit": "rad",
+                                "description": "此载荷类型和重量允许的最小倾斜角"
+                            },
+                            "maximumLoadhandlingTilt": {
+                                "type": "number",
+                                "unit": "rad",
+                                "description": "此载荷类型和重量允许的最大倾斜角"
+                            },
+                            "maximumSpeed": {
+                                "type": "number",
+                                "unit": "m/s",
+                                "description": "此载荷类型和重量允许的最大速度",
+                                "minimum": 0.0
+                            },
+                            "maximumAcceleration": {
+                                "type": "number",
+                                "unit": "m/s^2",
+                                "description": "此载荷类型和重量允许的最大加速度",
+                                "minimum": 0.0
+                            },
+                            "maximumDeceleration": {
+                                "type": "number",
+                                "unit": "m/s^2",
+                                "description": "此载荷类型和重量允许的最大减速度"
+                            },
+                            "pickTime": {
+                                "type": "number",
+                                "unit": "s",
+                                "description": "拾取载荷的近似时间",
+                                "minimum": 0.0
+                            },
+                            "dropTime": {
+                                "type": "number",
+                                "unit": "s",
+                                "description": "放下载荷的近似时间",
+                                "minimum": 0.0
+                            },
+                            "description": {
+                                "type": "string",
+                                "description": "载荷搬运集的自由文本描述"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "mobileRobotConfiguration": {
+            "type": "object",
+            "properties": {
+                "versions": {
+                    "type": "array",
+                    "description": "包含移动机器人上运行的各种硬件和软件版本的数组。",
+                    "items": {
+                        "title": "version（版本）",
+                        "type": "object",
+                        "required": [
+                            "key",
+                            "value"
+                        ],
+                        "properties": {
+                            "key": {
+                                "type": "string",
+                                "description": "版本的键。",
+                                "examples": [
+                                    "softwareVersion",
+                                    "cameraVersion",
+                                    "plcSoftChecksum"
+                                ]
+                            },
+                            "value": {
+                                "type": "string",
+                                "description": "版本的值。",
+                                "examples": [
+                                    "v1.03.2",
+                                    "0620NL51805A0",
+                                    "0x4297F30C"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "network": {
+                    "type": "object",
+                    "description": "移动机器人网络连接的信息。所列信息不得在移动机器人运行期间更新。",
+                    "properties": {
+                        "dnsServers": {
+                            "type": "array",
+                            "description": "移动机器人使用的 DNS 服务器列表。",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "ntpServers": {
+                            "type": "array",
+                            "description": "移动机器人使用的 NTP 服务器列表。",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "localIpAddress": {
+                            "type": "string",
+                            "description": "移动机器人用于与 MQTT 代理通信的预分配 IP 地址。请注意，该 IP 地址不应在运行期间修改/更改。"
+                        },
+                        "netmask": {
+                            "type": "string",
+                            "description": "网络子网掩码。"
+                        },
+                        "defaultGateway": {
+                            "type": "string",
+                            "description": "移动机器人使用的默认网关。"
+                        }
+                    }
+                },
+                "batteryCharging": {
+                    "type": "object",
+                    "description": "电池充电参数信息。",
+                    "properties": {
+                        "criticalLowChargingLevel": {
+                            "type": "number",
+                            "description": "指定以百分比表示的关键充电水平，达到或低于该水平时，车队控制只应发送命令移动机器人前往充电站的订单。",
+                            "minimum": 0.0,
+                            "maximum": 100.0
+                        },
+                        "minimumDesiredChargingLevel": {
+                            "type": "number",
+                            "description": "指定以百分比表示的最小期望充电水平。",
+                            "minimum": 0.0,
+                            "maximum": 100.0
+                        },
+                        "maximumDesiredChargingLevel": {
+                            "type": "number",
+                            "description": "指定以百分比表示的最大期望充电水平。",
+                            "minimum": 0.0,
+                            "maximum": 100.0
+                        },
+                        "minimumChargingTime": {
+                            "type": "integer",
+                            "description": "指定期望的最短充电时间，单位为秒。",
+                            "unit": "s",
+                            "minimum": 0
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

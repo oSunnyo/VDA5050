@@ -1,0 +1,240 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "visualization（可视化）",
+    "description": "用于可视化的移动机器人位置和/或速度。如需更高频率，可以提高发布速率。",
+    "subtopic": "/visualization",
+    "type": "object",
+    "required": [
+        "headerId",
+        "timestamp",
+        "version",
+        "manufacturer",
+        "serialNumber",
+        "referenceStateHeaderId"
+    ],
+    "properties": {
+        "headerId": {
+            "type": "integer",
+            "description": "消息的协议头 ID。headerId 按主题定义，每发送一条消息（但不一定被接收）递增 1。",
+            "minimum": 0
+        },
+        "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO8601 格式的时间戳（YYYY-MM-DDTHH:mm:ss.fffZ）。",
+            "examples": [
+                "2017-04-15T11:40:03.123Z"
+            ]
+        },
+        "version": {
+            "type": "string",
+            "description": "协议版本 [Major].[Minor].[Patch]",
+            "examples": [
+                "1.3.2"
+            ]
+        },
+        "manufacturer": {
+            "type": "string",
+            "description": "移动机器人的制造商"
+        },
+        "serialNumber": {
+            "type": "string",
+            "description": "移动机器人的序列号。"
+        },
+        "referenceStateHeaderId": {
+            "type": "integer",
+            "description": "此可视化消息所引用的状态消息的协议头 ID。"
+        },
+        "plannedPath": {
+            "$ref": "#/$defs/plannedPath"
+        },
+        "intermediatePath": {
+            "$ref": "#/$defs/intermediatePath"
+        },
+        "mobileRobotPosition": {
+            "$ref": "#/$defs/mobileRobotPosition"
+        },
+        "velocity": {
+            "$ref": "#/$defs/velocity"
+        }
+    },
+    "$defs": {
+        "plannedPath": {
+            "type": "object",
+            "description": "以 NURBS 形式表示机器人当前活动订单内的一段路径。",
+            "required": [
+                "trajectory"
+            ],
+            "properties": {
+                "trajectory": {
+                    "$ref": "#/$defs/trajectory"
+                },
+                "traversedNodes": {
+                    "type": "array",
+                    "description": "当前执行订单中通信的 nodeId 数组，这些节点在共享的规划路径内被遍历。",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "trajectory": {
+            "type": "object",
+            "description": "轨迹应以 NURBS 形式通信，定义见第 7.3 节“订单消息的实现”。轨迹段从移动机器人开始进入该边的点，延伸至其报告下一节点已遍历的点。",
+            "required": [
+                "controlPoints"
+            ],
+            "properties": {
+                "degree": {
+                    "type": "integer",
+                    "description": "定义影响曲线上任意给定点的控制点数量。增大阶数可提高可微性。如果未定义，默认值为 1。",
+                    "minimum": 1
+                },
+                "knotVector": {
+                    "type": "array",
+                    "description": "确定控制点在何处以及如何影响 NURBS 曲线的参数值序列。knotVector 的大小为控制点数量 + degree + 1。",
+                    "items": {
+                        "type": "number",
+                        "maximum": 1.0,
+                        "minimum": 0.0
+                    }
+                },
+                "controlPoints": {
+                    "type": "array",
+                    "description": "定义 NURBS 控制点的 JSON controlPoint 对象列表，包括起点和终点。",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "x",
+                            "y"
+                        ],
+                        "properties": {
+                            "x": {
+                                "type": "number"
+                            },
+                            "y": {
+                                "type": "number"
+                            },
+                            "weight": {
+                                "type": "number",
+                                "description": "该控制点对曲线的拉力权重。未定义时，默认值为 1.0。",
+                                "exclusiveMinimum": 0
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "intermediatePath": {
+            "type": "object",
+            "description": "表示移动机器人能够用其传感器感知到的较近路径点的预计到达时间。",
+            "required": [
+                "polyline"
+            ],
+            "properties": {
+                "polyline": {
+                    "type": "array",
+                    "description": "折线各段的端点数组。",
+                    "items": {
+                        "type": "object",
+                        "description": "已定义折线内某一段的端点。",
+                        "required": [
+                            "x",
+                            "y",
+                            "eta"
+                        ],
+                        "properties": {
+                            "x": {
+                                "type": "number",
+                                "description": "在项目专用坐标系中描述的 X 坐标。",
+                                "unit": "m"
+                            },
+                            "y": {
+                                "type": "number",
+                                "description": "在项目专用坐标系中描述的 Y 坐标。",
+                                "unit": "m"
+                            },
+                            "theta": {
+                                "type": "number",
+                                "description": "移动机器人在项目专用坐标系中的绝对朝向。",
+                                "unit": "rad",
+                                "minimum": -3.1416,
+                                "maximum": 3.1416
+                            },
+                            "eta": {
+                                "type": "string",
+                                "description": "预计到达/遍历时间。格式为时间戳（ISO 8601，UTC）；YYYY-MM-DDTHH:mm:ss.fffZ（例如 '2017-04-15T11:40:03.123Z'）。"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "mobileRobotPosition": {
+            "type": "object",
+            "description": "移动机器人在地图上的当前位置。",
+            "required": [
+                "x",
+                "y",
+                "theta",
+                "mapId",
+                "localized"
+            ],
+            "properties": {
+                "x": {
+                    "type": "number",
+                    "unit": "m"
+                },
+                "y": {
+                    "type": "number",
+                    "unit": "m"
+                },
+                "theta": {
+                    "type": "number",
+                    "unit": "rad",
+                    "minimum": -3.1416,
+                    "maximum": 3.1416
+                },
+                "mapId": {
+                    "type": "string",
+                    "description": "地图的唯一标识。"
+                },
+                "localized": {
+                    "type": "boolean",
+                    "description": "True：移动机器人已定位。x、y 和 theta 可信。False：移动机器人未定位。x、y 和 theta 不可信。"
+                },
+                "localizationScore": {
+                    "type": "number",
+                    "description": "描述定位质量，因此例如可被 SLAM 移动机器人用于描述当前位置信息的准确程度。0.0：可能的最低置信度；1.0：可能的最高置信度。仅用于日志记录和可视化目的。",
+                    "minimum": 0.0,
+                    "maximum": 1.0
+                },
+                "deviationRange": {
+                    "type": "number",
+                    "description": "位置偏差范围的值，单位为米。对于无法估计自身偏差的车辆（例如基于网格定位）为可选。仅用于日志记录和可视化目的。",
+                    "unit": "m",
+                    "minimum": 0.0
+                }
+            }
+        },
+        "velocity": {
+            "type": "object",
+            "title": "velocity（速度）",
+            "description": "移动机器人在其自身坐标系中的速度",
+            "properties": {
+                "vx": {
+                    "type": "number",
+                    "description": "移动机器人沿其 X 方向的速度。"
+                },
+                "vy": {
+                    "type": "number",
+                    "description": "移动机器人沿其 Y 方向的速度。"
+                },
+                "omega": {
+                    "type": "number",
+                    "description": "移动机器人绕其 Z 轴的转向速度。"
+                }
+            }
+        }
+    }
+}

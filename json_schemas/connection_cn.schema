@@ -1,0 +1,55 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "connection（连接）",
+    "description": "移动机器人的遗嘱消息。必须使用 retain 标志发送。移动机器人一旦上线，必须在其连接主题上发送此消息，并将 connectionState 枚举设置为 \"ONLINE\"。遗嘱消息应配置为连接状态 \"CONNECTION_BROKEN\"。因此，如果移动机器人与代理断开连接，车队控制将通过主题 \"connection\" 收到通知。如果移动机器人以有序方式断开连接（例如关机、休眠），移动机器人应在该主题上发布消息，并将 connectionState 设置为 \"OFFLINE\"。",
+    "subtopic": "/connection",
+    "type": "object",
+    "required": [
+        "headerId",
+        "timestamp",
+        "version",
+        "manufacturer",
+        "serialNumber",
+        "connectionState"
+    ],
+    "properties": {
+        "headerId": {
+            "type": "integer",
+            "description": "消息的协议头 ID。headerId 按主题定义，每发送一条消息（但不一定被接收）递增 1。",
+            "minimum": 0
+        },
+        "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO8601 格式的时间戳（YYYY-MM-DDTHH:mm:ss.fffZ）。",
+            "examples": [
+                "2017-04-15T11:40:03.123Z"
+            ]
+        },
+        "version": {
+            "type": "string",
+            "description": "协议版本 [Major].[Minor].[Patch]",
+            "examples": [
+                "1.3.2"
+            ]
+        },
+        "manufacturer": {
+            "type": "string",
+            "description": "移动机器人的制造商。"
+        },
+        "serialNumber": {
+            "type": "string",
+            "description": "移动机器人的序列号。"
+        },
+        "connectionState": {
+            "type": "string",
+            "enum": [
+                "ONLINE",
+                "OFFLINE",
+                "HIBERNATING",
+                "CONNECTION_BROKEN"
+            ],
+            "description": "ONLINE：移动机器人与代理之间的连接处于活动状态。OFFLINE：移动机器人与代理之间的连接已以协调方式离线。HIBERNATING：移动机器人与代理之间的连接处于活动状态，但移动机器人不发送状态消息。此模式旨在节能或减少通信。移动机器人稍后可在收到指令时或通过配置的唤醒机制转换到 ONLINE。CONNECTION_BROKEN：移动机器人与代理之间的连接已意外终止。"
+        }
+    }
+}
